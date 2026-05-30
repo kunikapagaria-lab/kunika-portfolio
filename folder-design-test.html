@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folder Design Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #2c2a27;
+    }
+
+    /* ── Full-screen layout ── */
+    .card {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Dark header ── */
+    .header {
+      flex-shrink: 0;
+      height: 28vh;
+      min-height: 160px;
+      background: #2c2a27;
+      position: relative;
+      padding: clamp(24px, 5vh, 48px) clamp(28px, 5vw, 80px) 0;
+      overflow: visible;
+      z-index: 10;
+    }
+    .header::after {
+      content: '';
+      position: absolute; inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    .header-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(36px, 5.5vw, 72px);
+      font-weight: 700;
+      color: #f3ebe0;
+      line-height: 1.0;
+      max-width: 48%;
+      position: relative; z-index: 2;
+    }
+    .header-sub {
+      position: absolute;
+      top: clamp(24px, 5vh, 48px);
+      right: clamp(28px, 5vw, 80px);
+      text-align: center;
+      font-size: clamp(11px, 1.1vw, 16px);
+      font-family: 'Inter', sans-serif;
+      color: #9a8a78;
+      max-width: 18%;
+      line-height: 1.65;
+      z-index: 2;
+    }
+    .paperclip {
+      position: absolute;
+      top: clamp(20px, 4vh, 40px);
+      right: calc(clamp(28px, 5vw, 80px) + 20% + 16px);
+      z-index: 2;
+      opacity: 0.6;
+      width: clamp(16px, 1.6vw, 26px);
+    }
+    .phone {
+      position: absolute;
+      top: clamp(20px, 4vh, 36px);
+      right: clamp(28px, 5vw, 80px);
+      width: clamp(44px, 4.5vw, 68px);
+      height: clamp(66px, 6.5vw, 100px);
+      background: #0d0c0b;
+      border-radius: 10px;
+      border: 2px solid #383634;
+      transform: rotate(8deg);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      z-index: 2;
+      overflow: hidden;
+    }
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 5px; left: 50%; transform: translateX(-50%);
+      width: 22px; height: 3px;
+      background: #252320; border-radius: 2px;
+    }
+    .phone::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+    }
+
+    /* Sticky note — hangs below header into cream zone */
+    .sticky {
+      position: absolute;
+      bottom: clamp(-28px, -3vh, -18px);
+      right: calc(clamp(28px, 5vw, 80px) + 18%);
+      z-index: 40;
+      background: #eae3d3;
+      width: clamp(100px, 11vw, 148px);
+      padding: 10px 12px 14px;
+      border-radius: 3px;
+      transform: rotate(2.8deg);
+      box-shadow: 0 5px 18px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .sticky-head {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(13px, 1.3vw, 18px);
+      font-weight: 600;
+      color: #2e1e0e;
+      margin-bottom: 4px;
+    }
+    .sticky-item {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(12px, 1.1vw, 16px);
+      color: #5a4838;
+      line-height: 1.75;
+    }
+
+    /* ── Folders area fills remaining height ── */
+    .folders-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Each folder section */
+    .folder-section {
+      position: relative;
+      overflow: visible;
+    }
+    .folder-section svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+
+    #folder-cream  { flex: 38; }
+    #folder-orange { flex: 33; }
+    #folder-blue   { flex: 29; }
+
+    .folder-label {
+      position: absolute;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(9px, 0.75vw, 13px);
+      font-weight: 600;
+      letter-spacing: clamp(2px, 0.3vw, 4px);
+      text-transform: uppercase;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Polaroid */
+    .polaroid {
+      position: absolute;
+      background: #f5eedf;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.14);
+      z-index: 15;
+      line-height: 0;
+    }
+
+    /* Loose photo on cream */
+    .loose-photo {
+      position: absolute;
+      z-index: 8;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.18);
+      overflow: hidden;
+      border-radius: 1px;
+    }
+
+    /* Binder clip */
+    .binder-clip {
+      position: absolute;
+      z-index: 12;
+      right: clamp(28px, 4vw, 72px);
+      bottom: clamp(10px, 2vh, 20px);
+    }
+
+    /* Logo badge */
+    .logo-badge {
+      position: absolute;
+      z-index: 12;
+      left: clamp(20px, 3vw, 40px);
+      bottom: clamp(10px, 2vh, 20px);
+      background: #ede6d4;
+      padding: 6px 10px 8px;
+      border-radius: 3px;
+      transform: rotate(-1deg);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+    }
+    .logo-name {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(6px, 0.55vw, 9px);
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #1e120a;
+      margin-bottom: 4px;
+    }
+    .barcode { display: flex; gap: 1.5px; align-items: flex-end; }
+    .barcode span { display: block; background: #1e120a; }
+
+    /* ── Bottom bar ── */
+    .bottom-bar {
+      flex-shrink: 0;
+      background: #222020;
+      padding: 10px clamp(20px, 3.5vw, 56px) 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.09);
+      color: #cfc2b0;
+      font-size: clamp(10px, 0.85vw, 13px);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.13);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bottom-desc {
+      flex: 1;
+      font-size: clamp(9px, 0.75vw, 12px);
+      color: #6a5a4a;
+      line-height: 1.55;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ══ HEADER ══ -->
+  <div class="header">
+    <div class="header-title">Your Guide to<br>Perfect Content</div>
+    <div class="header-sub">Consider this your shortcut to standing out.</div>
+
+    <svg class="paperclip" viewBox="0 0 22 52" fill="none">
+      <path d="M11 2C6.2 2 2.5 5.8 2.5 10.5V40C2.5 47.2 6.3 50 11 50C15.7 50 19.5 47.2 19.5 40V10.5C19.5 5.8 15.8 2 11 2Z" stroke="#9a8878" stroke-width="1.6" fill="none"/>
+      <path d="M11 7C8.2 7 6 9.2 6 12V40C6 45.2 8.2 47 11 47C13.8 47 16 45.2 16 40V12C16 9.2 13.8 7 11 7Z" stroke="#9a8878" stroke-width="1.6" fill="none"/>
+    </svg>
+
+    <div class="phone"></div>
+
+    <div class="sticky">
+      <div class="sticky-head">To Do:</div>
+      <div class="sticky-item">Content Calendar<br>Brand Shoot</div>
+    </div>
+  </div>
+
+  <!-- ══ FOLDERS AREA ══ -->
+  <div class="folders-area">
+
+    <!-- CREAM folder (tab left) -->
+    <div class="folder-section" id="folder-cream">
+      <svg id="svg-cream" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#e4d9cb"/>
+            <stop offset="100%" stop-color="#d4c9bb"/>
+          </linearGradient>
+          <filter id="nc" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/>
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/>
+            <feComposite in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <path id="path-cream-fill"  fill="url(#gc)"/>
+        <path id="path-cream-noise" fill="url(#gc)" filter="url(#nc)" opacity="0.6"/>
+        <path id="path-cream-hi"    fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.5"/>
+      </svg>
+
+      <!-- CAPTION WRITING label -->
+      <div class="folder-label" id="lbl-cream" style="color:#8a7a66; top:55%; left:3vw;">Caption Writing</div>
+
+      <!-- Polaroid 1 — sticking up into dark header -->
+      <div class="polaroid" id="pol-1" style="padding:7px 7px 22px;">
+        <div style="background:linear-gradient(160deg,#c8b69a 0%,#90785c 52%,#2c1c0a 100%); position:relative; overflow:hidden;">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:35%;background:rgba(0,0,0,0.42);"></div>
+        </div>
+      </div>
+
+      <!-- Loose photo — center-right of folder body -->
+      <div class="loose-photo" id="loose-photo" style="background:linear-gradient(160deg,#ddd5c8 0%,#b8b0a6 100%); transform:rotate(-2.5deg);">
+        <div style="position:absolute;bottom:0;left:0;right:0;height:42%;background:rgba(50,40,30,0.14);"></div>
+        <div style="position:absolute;top:18%;left:50%;transform:translateX(-50%);width:42%;height:36%;background:rgba(80,60,40,0.22);border-radius:2px;"></div>
+      </div>
+    </div>
+
+    <!-- ORANGE folder (tab right) -->
+    <div class="folder-section" id="folder-orange">
+      <svg id="svg-orange" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="go" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#cc7540"/>
+            <stop offset="100%" stop-color="#b86838"/>
+          </linearGradient>
+          <filter id="no" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="6"/>
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0"/>
+            <feComposite in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <path id="path-orange-fill"  fill="url(#go)"/>
+        <path id="path-orange-noise" fill="url(#go)" filter="url(#no)" opacity="0.6"/>
+        <path id="path-orange-hi"    fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      </svg>
+
+      <div class="folder-label" id="lbl-orange" style="color:rgba(255,255,255,0.78); top:55%; right:3vw;">Creative Ideas</div>
+
+      <!-- Polaroid 2 -->
+      <div class="polaroid" id="pol-2" style="padding:7px 7px 22px;">
+        <div style="background:linear-gradient(150deg,#e6ddd4 0%,#c0b8b0 100%); position:relative; overflow:hidden;">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:40%;background:rgba(40,32,24,0.12);"></div>
+          <div style="position:absolute;top:14%;left:50%;transform:translateX(-50%);width:44%;height:36%;background:rgba(60,50,40,0.18);border-radius:1px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLUE-GRAY folder (back) -->
+    <div class="folder-section" id="folder-blue">
+      <svg id="svg-blue" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#7e91aa"/>
+            <stop offset="100%" stop-color="#6d8099"/>
+          </linearGradient>
+          <filter id="nb" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9"/>
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0"/>
+            <feComposite in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <rect id="rect-blue-fill"  x="0" y="0" fill="url(#gb)"/>
+        <rect id="rect-blue-noise" x="0" y="0" fill="url(#gb)" filter="url(#nb)" opacity="0.6"/>
+        <line id="line-blue-hi" x1="0" y1="2" stroke="rgba(255,255,255,0.11)" stroke-width="1.5" fill="none"/>
+      </svg>
+
+      <div class="folder-label" style="color:rgba(255,255,255,0.78); top:40%; left:3vw;">Branding</div>
+
+      <div class="logo-badge">
+        <div class="logo-name">POST PERFECT</div>
+        <div class="barcode">
+          <span style="width:1.5px;height:11px;"></span><span style="width:3px;height:9px;"></span>
+          <span style="width:1px;height:12px;"></span><span style="width:2px;height:8px;"></span>
+          <span style="width:1.5px;height:11px;"></span><span style="width:1px;height:10px;"></span>
+          <span style="width:3px;height:12px;"></span><span style="width:1px;height:9px;"></span>
+          <span style="width:2px;height:11px;"></span><span style="width:1.5px;height:8px;"></span>
+          <span style="width:3px;height:12px;"></span><span style="width:1px;height:10px;"></span>
+          <span style="width:2px;height:11px;"></span><span style="width:1.5px;height:12px;"></span>
+        </div>
+      </div>
+
+      <div class="binder-clip">
+        <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
+          <rect x="5" y="13" width="34" height="40" rx="4" fill="#1c1c1c" opacity="0.82"/>
+          <rect x="9" y="13" width="26" height="40" rx="3" fill="#2a2a2a" opacity="0.65"/>
+          <rect x="11" y="16" width="5" height="34" rx="2" fill="rgba(255,255,255,0.06)"/>
+          <path d="M 13 13 L 9 2"  stroke="#1c1c1c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 31 13 L 35 2" stroke="#1c1c1c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 9 2  L 35 2"  stroke="#1c1c1c" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- /folders-area -->
+
+  <!-- ══ BOTTOM BAR ══ -->
+  <div class="bottom-bar">
+    <a href="#" class="pill-btn">↗ Visit site</a>
+    <div class="bottom-desc">Post Perfect is the agency behind the scenes crafting the strategy, branding, and content that makes your business impossible to scroll past.</div>
+    <a href="#" class="pill-btn">⌕ Search image</a>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+  // ── Path builders ──────────────────────────────────────────────────────────
+
+  function creamPath(w, h) {
+    // Tab flush to left edge (x: 0 → tabW), body fills full width below
+    const tabH   = Math.round(Math.min(56, h * 0.34));
+    const tabW   = Math.round(Math.min(w * 0.22, 260));
+    const r      = Math.round(Math.min(22, tabH * 0.38));
+    const baseR  = Math.round(r * 0.55);
+    const bR     = 6;
+
+    return {
+      d: `M ${r} 0 L ${tabW - r} 0 Q ${tabW} 0 ${tabW} ${r}
+          L ${tabW} ${tabH - baseR} Q ${tabW} ${tabH} ${tabW + baseR} ${tabH}
+          L ${w} ${tabH} L ${w} ${h} L 0 ${h} L 0 ${r} Q 0 0 ${r} 0 Z`,
+      hi: `M ${tabW + baseR} ${tabH + 3} L ${w} ${tabH + 3}`,
+      tabH, w, h,
+    };
+  }
+
+  function orangePath(w, h) {
+    // Tab on right side
+    const tabH   = Math.round(Math.min(56, h * 0.36));
+    const tabW   = Math.round(Math.min(w * 0.24, 280));
+    const tabL   = w - tabW - Math.round(w * 0.025);
+    const tabR   = tabL + tabW;
+    const r      = Math.round(Math.min(22, tabH * 0.38));
+    const baseR  = Math.round(r * 0.55);
+    const bR     = 6;
+
+    return {
+      d: `M ${bR} ${tabH} L ${tabL - baseR} ${tabH}
+          Q ${tabL} ${tabH} ${tabL} ${tabH - baseR} L ${tabL} ${r}
+          Q ${tabL} 0 ${tabL + r} 0 L ${tabR - r} 0
+          Q ${tabR} 0 ${tabR} ${r} L ${tabR} ${tabH - baseR}
+          Q ${tabR} ${tabH} ${tabR + baseR} ${tabH}
+          L ${w - bR} ${tabH} Q ${w} ${tabH} ${w} ${tabH + bR}
+          L ${w} ${h} L 0 ${h} L 0 ${tabH + bR}
+          Q 0 ${tabH} ${bR} ${tabH} Z`,
+      hi: `M ${bR} ${tabH + 3} L ${tabL - baseR} ${tabH + 3}`,
+      tabH, w, h,
+    };
+  }
+
+  // ── Polaroid sizing helpers ───────────────────────────────────────────────
+
+  function sizePolaroid(el, innerEl, pw, ph) {
+    const pad = 7, bot = 22;
+    el.style.width  = pw + 'px';
+    el.style.height = (ph + pad * 2 + bot) + 'px';
+    innerEl.style.width  = pw + 'px';
+    innerEl.style.height = ph + 'px';
+  }
+
+  // ── Main layout update ────────────────────────────────────────────────────
+
+  function update() {
+    const W = window.innerWidth;
+
+    // ── CREAM ──
+    const creamEl  = document.getElementById('folder-cream');
+    const cH = creamEl.getBoundingClientRect().height;
+    const cp = creamPath(W, cH);
+
+    document.getElementById('svg-cream').setAttribute('viewBox', `0 0 ${W} ${cH}`);
+    document.getElementById('path-cream-fill').setAttribute('d',  cp.d);
+    document.getElementById('path-cream-noise').setAttribute('d', cp.d);
+    document.getElementById('path-cream-hi').setAttribute('d',    cp.hi);
+
+    // Polaroid 1: sticks ~55% up into the header (negative top)
+    const pol1 = document.getElementById('pol-1');
+    const pw1 = Math.round(Math.min(W * 0.115, 110));
+    const ph1 = Math.round(pw1 * 0.88);
+    sizePolaroid(pol1, pol1.querySelector('div'), pw1, ph1);
+    pol1.style.top      = (-ph1 * 0.55 - 22) + 'px';
+    pol1.style.left     = Math.round(W * 0.125) + 'px';
+    pol1.style.transform = 'rotate(-9deg)';
+
+    // Loose photo: center-right
+    const lp = document.getElementById('loose-photo');
+    const lpW = Math.round(Math.min(W * 0.145, 140));
+    const lpH = Math.round(lpW * 0.73);
+    lp.style.width  = lpW + 'px';
+    lp.style.height = lpH + 'px';
+    lp.style.right  = Math.round(W * 0.235) + 'px';
+    lp.style.top    = Math.round((cH - cp.tabH) * 0.22 + cp.tabH) + 'px';
+
+    // ── ORANGE ──
+    const orangeEl = document.getElementById('folder-orange');
+    const oH = orangeEl.getBoundingClientRect().height;
+    const op = orangePath(W, oH);
+
+    document.getElementById('svg-orange').setAttribute('viewBox', `0 0 ${W} ${oH}`);
+    document.getElementById('path-orange-fill').setAttribute('d',  op.d);
+    document.getElementById('path-orange-noise').setAttribute('d', op.d);
+    document.getElementById('path-orange-hi').setAttribute('d',    op.hi);
+
+    // Polaroid 2: right side, half above the folder
+    const pol2 = document.getElementById('pol-2');
+    const pw2 = Math.round(Math.min(W * 0.105, 100));
+    const ph2 = Math.round(pw2 * 0.88);
+    sizePolaroid(pol2, pol2.querySelector('div'), pw2, ph2);
+    pol2.style.top      = (-ph2 * 0.18) + 'px';
+    pol2.style.right    = Math.round(W * 0.215) + 'px';
+    pol2.style.transform = 'rotate(5.5deg)';
+
+    // ── BLUE ──
+    const blueEl = document.getElementById('folder-blue');
+    const bH = blueEl.getBoundingClientRect().height;
+
+    document.getElementById('svg-blue').setAttribute('viewBox', `0 0 ${W} ${bH}`);
+    document.getElementById('rect-blue-fill').setAttribute('width',  W);
+    document.getElementById('rect-blue-fill').setAttribute('height', bH);
+    document.getElementById('rect-blue-noise').setAttribute('width',  W);
+    document.getElementById('rect-blue-noise').setAttribute('height', bH);
+    document.getElementById('line-blue-hi').setAttribute('x2', W);
+  }
+
+  window.addEventListener('load',   update);
+  window.addEventListener('resize', update);
+</script>
+</body>
+</html>
